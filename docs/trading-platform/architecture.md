@@ -142,7 +142,11 @@ trading_platform/
 ├── migrations/                 # Alembic migrations (schema evolution)
 │   ├── env.py
 │   ├── script.py.mako
-│   └── versions/0001_initial_schema.py
+│   └── versions/               # 0001–0029 (apply with: alembic upgrade head)
+│       ├── 0001_initial_schema.py
+│       ├── 0002_instrument_discovery_indexes.py
+│       ├── ...
+│       └── 0029_seed_watchlist_max_lots_and_one_lot_mode.py
 ├── config/
 │   ├── __init__.py
 │   └── settings.py             # env-driven Settings (pydantic-settings)
@@ -150,29 +154,41 @@ trading_platform/
 │   ├── main.py                  # application entry point (no HTTP server)
 │   ├── application.py           # Application: lifecycle + market-hours supervisor
 │   ├── app_state.py             # AppState enum + status store (GET /api/status)
+│   ├── health.py                # named health-check registry
 │   ├── broker/                  # Kite abstraction (REST + WebSocket)
-│   ├── market_data/             # tick processing, instruments, option chain
-│   ├── strategy/                # BaseStrategy, regime state machine, triggers/filters
-│   ├── execution/                # paper/live execution, order execution engine
+│   ├── market_data/             # tick processing, instruments, option chain, pivot levels, NSE holidays
+│   ├── strategy/                # BaseStrategy, regime state machine, triggers, filters, scoring
+│   ├── execution/               # paper/live execution, order execution engine, exit intents
 │   ├── risk/                    # risk engine, policy, position sizing, circuit breaker
 │   ├── backtest/                # backtest engine, portfolio, export, entry-trigger watcher
+│   ├── scalp/                   # 1-min scalp scanner, live service, backtest layer
+│   ├── reconciliation/          # order/position reconciliation engine and policy
 │   ├── storage/                 # PostgreSQL / Redis / S3 clients
 │   │   ├── postgres.py
-│   │   ├── redis/                # pooled client, key builder, state/lock/dedup/cache stores
+│   │   ├── redis/               # pooled client, key builder, state/lock/dedup/cache stores
 │   │   ├── s3.py
-│   │   └── db/                   # ORM models, repositories
-│   ├── models/                  # Tick, Instrument, Signal, Order, Position
-│   ├── utils/                   # logging, market-time helpers, utils/formatting.py (2dp output rule)
-│   └── exceptions/               # typed exception hierarchy
-├── src/dashboard/                # standalone dashboard app and API
-│   ├── main.py                   # `python -m dashboard.main`
-│   ├── app.py                    # app factory, routes and page rendering
-│   ├── dependencies.py           # database/cache/broker API dependencies
-│   └── frontend/                 # Jinja templates and static CSS/JavaScript
+│   │   └── db/                  # ORM models, repositories, maintenance
+│   ├── models/                  # Tick, Instrument, Signal, Order, Position, TradeIntent
+│   ├── utils/                   # logging, market-time helpers, formatting (2dp output rule)
+│   └── exceptions/              # typed exception hierarchy
+├── src/dashboard/               # standalone dashboard app and API
+│   ├── main.py                  # `python -m dashboard.main`
+│   ├── app.py                   # app factory, routes and page rendering
+│   ├── dependencies.py          # database/cache/broker API dependencies
+│   ├── queries.py               # bounded read queries for dashboard routes
+│   ├── serialization.py         # ORM-row-to-JSON conversion helpers
+│   └── routers/                 # backtests, dashboard, exports, health, market, reconciliation, risk, trading
 ├── scripts/
-│   ├── download_instruments.py
-│   ├── health_check.py
-│   └── run_dashboard.py          # compatibility shim to dashboard.main
+│   ├── download_instruments.py  # sync NSE/NFO instrument master from Kite
+│   ├── health_check.py          # CLI: check Postgres/Redis/Kite and exit non-zero on failure
+│   ├── backtest.py              # CLI backtest runner
+│   ├── paper_trade.py           # CLI paper trading runner
+│   ├── reconcile.py             # CLI manual reconciliation (--scope all|orders|positions)
+│   ├── live_monitor.py          # live session monitor
+│   ├── scalp_scan.py            # standalone scalp scanner CLI
+│   ├── db_maintenance.py        # post-close PostgreSQL cleanup
+│   ├── migrate_watchlists_to_tokens.py  # one-time symbol → token migration
+│   └── run_dashboard.py         # compatibility shim for `python -m dashboard.main`
 ├── tests/
 │   ├── conftest.py
 │   ├── unit/

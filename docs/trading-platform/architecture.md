@@ -161,7 +161,6 @@ trading_platform/
 │   ├── execution/               # paper/live execution, order execution engine, exit intents
 │   ├── risk/                    # risk engine, policy, position sizing, circuit breaker
 │   ├── backtest/                # backtest engine, portfolio, export, entry-trigger watcher
-│   ├── scalp/                   # 1-min scalp scanner, live service, backtest layer
 │   ├── reconciliation/          # order/position reconciliation engine and policy
 │   ├── storage/                 # PostgreSQL / Redis / S3 clients
 │   │   ├── postgres.py
@@ -185,7 +184,6 @@ trading_platform/
 │   ├── paper_trade.py           # CLI paper trading runner
 │   ├── reconcile.py             # CLI manual reconciliation (--scope all|orders|positions)
 │   ├── live_monitor.py          # live session monitor
-│   ├── scalp_scan.py            # standalone scalp scanner CLI
 │   ├── db_maintenance.py        # post-close PostgreSQL cleanup
 │   ├── migrate_watchlists_to_tokens.py  # one-time symbol → token migration
 │   └── run_dashboard.py         # compatibility shim for `python -m dashboard.main`

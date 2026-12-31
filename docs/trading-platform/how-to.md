@@ -180,17 +180,30 @@ in the exported cells even when their page rows are collapsed.
 - **Trading & risk settings** (`/risk-settings`) — application mode,
   strategy, paper/backtest parameters, risk limits, trading hours, and
   stop-loss/target parameters.
-- **Paper sessions** (`/paper-sessions`) — select a session to inspect its
-  cash/equity, gross/net and unrealized P/L, costs, win/loss statistics,
-  drawdown, holding time, Sharpe/Sortino, streaks, exposure, rejected entries,
-  open positions, pending orders, completed trades with final signal scores,
-  equity history, score diagnostics, and signal/risk/order audit. New sessions
-  save snapshots after processed candles and fills; the detail view refreshes
-  every 30 seconds. Ratios without sufficient observations are unavailable,
-  not zero. Older sessions may lack detailed snapshots or session-linked
-  audit records. With the admin token, delete a stopped session only when it
-  has no open positions or pending orders. Shared trading audit records are
-  retained; deleting a session is not an exit or stop-trading command.
+- **Paper sessions** (`/paper-sessions`) — the session list supports
+  **multi-select checkboxes** in the first column. After selecting one or
+  more sessions, two toolbar buttons become active:
+  - **Export selected** — downloads a full multi-sheet XLSX for a single
+    session, or a ZIP of one XLSX per session when multiple are selected.
+    Each XLSX contains: Session Summary (metrics + key fields), Configuration
+    (every config key/value), Trades, Open Positions, Pending Orders, Equity
+    Curve, Scoring Diagnostics, and Signal & Order Audit. This is a complete
+    snapshot — not the minimal generic table export.
+  - **Delete selected** — bulk-deletes all eligible selected sessions (each
+    must be stopped/errored, with no open positions or pending orders). Sessions
+    that cannot be deleted are listed with a reason; eligible ones are deleted
+    regardless.
+  Click a row to open the detail view: cash/equity, gross/net and unrealized
+  P/L, costs, win/loss statistics, drawdown, holding time, Sharpe/Sortino,
+  streaks, exposure, rejected entries, open positions, pending orders, completed
+  trades with final signal scores, equity history, score diagnostics, and
+  signal/risk/order audit. The detail toolbar also has an **Export full
+  session** button (same complete XLSX as above, for that session only).
+  New sessions save snapshots after processed candles and fills; the detail
+  view refreshes every 30 seconds. Ratios without sufficient observations are
+  unavailable, not zero. Older sessions may lack detailed snapshots or
+  session-linked audit records. Shared trading audit records are retained;
+  deleting a session is not an exit or stop-trading command.
 - **Operational pages** — Signals, Orders, Positions, Trades, Risk
   Decisions, Trade Intents, Reconciliation, and Candles
   each have their own page and refresh action.

@@ -160,7 +160,7 @@ trading_platform/
 │   ├── strategy/                # BaseStrategy, regime state machine, triggers, filters, scoring
 │   ├── execution/               # paper/live execution, order execution engine, exit intents
 │   ├── risk/                    # risk engine, policy, position sizing, circuit breaker
-│   ├── backtest/                # backtest engine, portfolio, export, entry-trigger watcher
+│   ├── backtest/                # backtest engine, portfolio, export, paper-session export, entry-trigger watcher
 │   ├── reconciliation/          # order/position reconciliation engine and policy
 │   ├── storage/                 # PostgreSQL / Redis / S3 clients
 │   │   ├── postgres.py

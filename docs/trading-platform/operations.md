@@ -85,6 +85,22 @@ show unavailable derived statistics. Processing errors remain visible after
 shutdown. Metrics are portfolio-lifetime snapshots, not guaranteed real-time
 quotes; Sharpe/Sortino use the existing 252-period annualization convention.
 
+The Paper Sessions list supports **multi-select checkboxes**. Selecting
+sessions enables:
+
+- **Export selected** — downloads a full multi-sheet XLSX for one session,
+  or a ZIP of one XLSX per session for multiple. Each XLSX has eight sheets:
+  Session Summary, Configuration, Trades, Open Positions, Pending Orders,
+  Equity Curve, Scoring Diagnostics, and Signal & Order Audit. Available
+  via `GET /api/paper-sessions/export?ids=<uuid>[&ids=<uuid>...]`.
+- **Delete selected** — bulk-deletes all eligible sessions (stopped/errored,
+  no open positions or pending orders) in one request via
+  `POST /api/paper-sessions/bulk-delete`. Sessions that cannot be deleted
+  are listed with reasons; eligible ones are removed regardless.
+
+The session detail page also has an **Export full session** button in the
+toolbar (same XLSX as the per-session export above).
+
 Protected session deletion removes only a stopped session snapshot and its
 near-miss diagnostics. It refuses active sessions, open portfolios, and
 pending orders, and preserves shared signals/orders/risk records. Historical
@@ -172,6 +188,14 @@ One-minute candles remain in memory only. Duplicate candle inserts use one
 `ON CONFLICT DO NOTHING` statement. Option contracts subscribed only for
 open-order/position quotes still feed stop/target checks and pending-fill
 refreshes, but do not generate unused candles. Raw ticks are not persisted.
+
+A background OHLC-reconciliation thread in `MarketDataService` runs
+every `RECONCILIATION_DELAY_SECONDS` (default 20 s) and fetches the
+exchange-authoritative OHLC for each recently completed candle from
+Kite's historical API, overwriting the tick-aggregated value when it
+differs. This corrects rounding and aggregation drift so displayed candles
+match Kite's own chart; it runs independently of the signal path and never
+delays strategy evaluation or order placement.
 
 ### Database retention and maintenance
 
